@@ -9,6 +9,7 @@ p.add_argument("--out", required=True); p.add_argument("--pause", type=float, de
 p.add_argument("--temperature", type=float, default=0.7)
 p.add_argument("--exaggeration", type=float, default=0.35)  # original model only: lower = calmer
 p.add_argument("--cfg", type=float, default=0.4)            # original model only: lower = slower
+p.add_argument("--film-names", action="store_true")  # line_00.wav, line_01.wav ... (film tool naming)
 a = p.parse_args()
 torch.set_num_threads(os.cpu_count() or 4)
 dev = "cuda" if torch.cuda.is_available() else "cpu"
@@ -37,7 +38,7 @@ for i, text in enumerate(lines, 1):
         w = m.generate(text, temperature=a.temperature)
     g = time.time() - t; d = w.shape[-1] / m.sr
     gen_total += g; audio_total += d
-    ta.save(os.path.join(a.out, f"line_{i:03d}.wav"), w, m.sr)
+    ta.save(os.path.join(a.out, (f"line_{i-1:02d}.wav" if a.film_names else f"line_{i:03d}.wav")), w, m.sr)
     parts += [w, gap]
     words = len(text.split())
     rows.append([i, f"{d:.2f}", f"{g:.2f}", f"{g/d:.2f}", f"{words/d*60:.0f}", text])
